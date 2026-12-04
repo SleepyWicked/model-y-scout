@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Y Scout — 2020–2023</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Mulish:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111827;
+    --blue: #1d4ed8;
+    --blue-light: #3b82f6;
+    --surface: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --muted: #64748b;
+    --hot: #16a34a;
+    --hot-bg: #f0fdf4;
+    --good: #0d9488;
+    --good-bg: #f0fdfa;
+    --fair: #d97706;
+    --fair-bg: #fffbeb;
+    --auct: #7c3aed;
+    --auct-bg: #faf5ff;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Mulish', sans-serif;
+    background: var(--surface);
+    color: #374151;
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--ink);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topbar-brand svg { opacity: .85; }
+  .topbar-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: .02em;
+  }
+  .topbar-sub {
+    font-size: .72rem;
+    opacity: .55;
+    margin-left: 2px;
+  }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    padding: 7px 16px;
+    border-radius: 7px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Mulish', sans-serif;
+    font-weight: 600;
+    font-size: .82rem;
+    transition: all .15s;
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,.1);
+    color: #fff;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.18); }
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #1e40af; }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    min-height: calc(100vh - 60px);
+  }
+  .main { flex: 1; padding: 24px; min-width: 0; }
+  .scout-panel {
+    width: 0;
+    overflow: hidden;
+    transition: width .3s ease;
+    background: var(--card);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .scout-panel.open { width: 340px; }
+
+  /* ── KPI STRIP ── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 1200px) {
+    .kpi-strip { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 4px;
+  }
+  .kpi-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .kpi-value.blue { color: var(--blue); }
+  .kpi-value.green { color: var(--hot); }
+  .kpi-value.purple { color: var(--auct); }
+
+  /* ── SEARCH + FILTERS ── */
+  .filter-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; }
+  .filter-group label {
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .filter-group input,
+  .filter-group select {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-family: 'Mulish', sans-serif;
+    font-size: .84rem;
+    color: #374151;
+    background: #fff;
+    outline: none;
+    transition: border .15s;
+  }
+  .filter-group input:focus,
+  .filter-group select:focus { border-color: var(--blue-light); }
+  .filter-group input[type="number"] { width: 90px; }
+  .filter-group input[type="text"] { width: 180px; }
+  .filter-group select { min-width: 130px; }
+  .filter-actions { display: flex; gap: 8px; align-items: flex-end; margin-left: auto; }
+  .btn-sm { padding: 7px 14px; font-size: .82rem; border-radius: 7px; }
+  .btn-outline {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #374151;
+    cursor: pointer;
+    font-family: 'Mulish', sans-serif;
+    font-weight: 600;
+    transition: all .15s;
+  }
+  .btn-outline:hover { border-color: var(--blue-light); color: var(--blue); }
+
+  /* ── RESULTS HEADER ── */
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .results-count {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: .95rem;
+    color: var(--ink);
+  }
+  .results-count span { color: var(--muted); font-weight: 400; font-size: .85rem; }
+  .view-toggle { display: flex; gap: 4px; }
+  .view-btn {
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all .15s;
+  }
+  .view-btn.active, .view-btn:hover { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
+
+  /* ── CARDS GRID ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .listing-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform .15s, box-shadow .15s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  .listing-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,.1);
+  }
+
+  .card-image {
+    height: 165px;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(135deg, #e0e7ff 0%, #dbeafe 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .card-image-placeholder {
+    opacity: .3;
+    font-size: 3rem;
+  }
+
+  .card-tier-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .t-hot .card-tier-badge  { background: var(--hot-bg); color: var(--hot); }
+  .t-good .card-tier-badge { background: var(--good-bg); color: var(--good); }
+  .t-fair .card-tier-badge { background: var(--fair-bg); color: var(--fair); }
+  .t-auct .card-tier-badge { background: var(--auct-bg); color: var(--auct); }
+
+  .source-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: .65rem;
+    font-weight: 700;
+    background: rgba(0,0,0,.55);
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  .card-body { padding: 14px 16px; flex: 1; }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .95rem;
+    color: var(--ink);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-meta {
+    font-size: .78rem;
+    color: var(--muted);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .card-meta span { display: flex; align-items: center; gap: 3px; }
+
+  .card-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .card-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .card-market {
+    font-size: .78rem;
+    color: var(--muted);
+  }
+  .card-market del { color: #94a3b8; }
+
+  .card-deal-bar {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .card-deal-fill { height: 100%; border-radius: 3px; }
+  .t-hot .card-deal-fill  { background: var(--hot); }
+  .t-good .card-deal-fill { background: var(--good); }
+  .t-fair .card-deal-fill { background: var(--fair); }
+  .t-auct .card-deal-fill { background: var(--auct); }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    background: #fafbfc;
+  }
+  .card-location { font-size: .75rem; color: var(--muted); }
+  .card-cta {
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: .78rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: 'Mulish', sans-serif;
+  }
+  .t-hot  .card-cta { background: var(--hot-bg);  color: var(--hot);  }
+  .t-good .card-cta { background: var(--good-bg); color: var(--good); }
+  .t-fair .card-cta { background: var(--fair-bg); color: var(--fair); }
+  .t-auct .card-cta { background: var(--auct-bg); color: var(--auct); }
+  .card-cta:hover { opacity: .8; }
+
+  /* ── TABLE VIEW ── */
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .table-wrap.visible { display: block; }
+  .cards-grid.hidden { display: none; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  thead th {
+    padding: 11px 14px;
+    text-align: left;
+    font-size: .7rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-bottom: 1px solid var(--border);
+    background: #f8fafc;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:hover { color: var(--blue); }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody td { padding: 11px 14px; vertical-align: middle; }
+  .tier-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: .68rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .t-hot  .tier-pill { background: var(--hot-bg);  color: var(--hot);  }
+  .t-good .tier-pill { background: var(--good-bg); color: var(--good); }
+  .t-fair .tier-pill { background: var(--fair-bg); color: var(--fair); }
+  .t-auct .tier-pill { background: var(--auct-bg); color: var(--auct); }
+
+  .tbl-link {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .tbl-link:hover { text-decoration: underline; }
+
+  /* ── SCOUT PANEL ── */
+  .scout-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .scout-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .scout-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .95rem;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .scout-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 1.1rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .scout-close:hover { background: var(--surface); color: var(--ink); }
+
+  .scout-body { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+
+  .scout-msg {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: .84rem;
+    line-height: 1.55;
+    max-width: 92%;
+  }
+  .scout-msg.user {
+    background: var(--blue);
+    color: #fff;
+    align-self: flex-end;
+    border-bottom-right-radius: 2px;
+  }
+  .scout-msg.ai {
+    background: var(--surface);
+    color: #374151;
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+  }
+  .scout-msg.ai.typing { opacity: .6; font-style: italic; }
+
+  .scout-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+  .scout-input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Mulish', sans-serif;
+    font-size: .84rem;
+    outline: none;
+    resize: none;
+    height: 38px;
+    transition: border .15s;
+  }
+  .scout-input:focus { border-color: var(--blue-light); }
+  .scout-send {
+    padding: 8px 14px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: .84rem;
+    transition: background .15s;
+    white-space: nowrap;
+  }
+  .scout-send:hover { background: #1e40af; }
+  .scout-send:disabled { opacity: .5; cursor: default; }
+
+  .scout-prompts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 20px 12px;
+  }
+  .scout-chip {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--blue);
+    cursor: pointer;
+    background: #fff;
+    text-align: left;
+    transition: all .15s;
+  }
+  .scout-chip:hover { background: #eff6ff; border-color: var(--blue-light); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--muted);
+    display: none;
+  }
+  .empty-state.visible { display: block; }
+  .empty-state svg { opacity: .3; margin-bottom: 12px; }
+  .empty-state p { font-size: .9rem; }
+
+  /* ── PAGINATION ── */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 24px;
+  }
+  .page-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: .82rem;
+    font-weight: 600;
+    transition: all .15s;
+  }
+  .page-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .page-btn:hover:not(.active) { border-color: var(--blue); color: var(--blue); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: .84rem;
+    font-weight: 600;
+    box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all .2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── REFRESH TAG ── */
+  .live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: .68rem;
+    font-weight: 700;
+    background: #f0fdf4;
+    color: var(--hot);
+    border: 1px solid #bbf7d0;
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--hot);
+    border-radius: 50%;
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .3; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="7" fill="#1d4ed8" opacity=".9"/>
+      <text x="14" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="white" font-family="sans-serif">Y</text>
+    </svg>
+    <div>
+      <div class="topbar-title">Model Y Scout</div>
+      <div class="topbar-sub">2020 – 2023 · Live Deals</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="live-tag">
+      <div class="live-dot"></div>
+      <span id="last-update">Updated just now</span>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="loadListings()">↺ Refresh</button>
+    <button class="btn btn-primary btn-sm" onclick="toggleScout()">🤖 AI Scout</button>
+  </div>
+</header>
+
+<div class="layout">
+  <main class="main">
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip" id="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Listings</div>
+        <div class="kpi-value blue" id="kpi-total">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Price</div>
+        <div class="kpi-value" id="kpi-avg">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Lowest Ask</div>
+        <div class="kpi-value green" id="kpi-low">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Hot Deals</div>
+        <div class="kpi-value green" id="kpi-hot">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">At Auction</div>
+        <div class="kpi-value purple" id="kpi-auct">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">New (24h)</div>
+        <div class="kpi-value blue" id="kpi-new">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Mileage</div>
+        <div class="kpi-value" id="kpi-miles">—</div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div class="filter-group">
+          <label>Search</label>
+          <input type="text" id="f-search" placeholder="Keyword, VIN, trim…">
+        </div>
+        <div class="filter-group">
+          <label>Year</label>
+          <select id="f-year">
+            <option value="">All Years</option>
+            <option>2020</option>
+            <option>2021</option>
+            <option>2022</option>
+            <option>2023</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Source</label>
+          <select id="f-source">
+            <option value="">All Sources</option>
+            <option value="copart">Copart</option>
+            <option value="iaai">IAAI</option>
+            <option value="cargurus">CarGurus</option>
+            <option value="autotrader">AutoTrader</option>
+            <option value="cars">Cars.com</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Deal Tier</label>
+          <select id="f-tier">
+            <option value="">All Tiers</option>
+            <option value="hot">🔥 Hot (≥10%)</option>
+            <option value="good">✅ Good (≥5%)</option>
+            <option value="fair">🟡 Fair (≥2%)</option>
+            <option value="auct">🎯 Auction</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Max Price</label>
+          <input type="number" id="f-maxprice" placeholder="e.g. 35000" min="0" step="500">
+        </div>
+        <div class="filter-group">
+          <label>Max Miles</label>
+          <input type="number" id="f-maxmiles" placeholder="e.g. 50000" min="0" step="1000">
+        </div>
+        <div class="filter-group">
+          <label>Color</label>
+          <select id="f-color">
+            <option value="">Any Color</option>
+            <option>White</option>
+            <option>Black</option>
+            <option>Blue</option>
+            <option>Red</option>
+            <option>Gray</option>
+            <option>Silver</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Sort By</label>
+          <select id="f-sort">
+            <option value="deal">Best Deal</option>
+            <option value="price-asc">Price ↑</option>
+            <option value="price-desc">Price ↓</option>
+            <option value="miles-asc">Mileage ↑</option>
+            <option value="year-desc">Year ↓</option>
+            <option value="new">Newest</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-primary btn-sm" onclick="applyFilters()">Search</button>
+          <button class="btn btn-outline btn-sm" onclick="clearFilters()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS HEADER -->
+    <div class="results-header">
+      <div class="results-count" id="results-count">Loading…</div>
+      <div class="view-toggle">
+        <button class="view-btn active" id="btn-cards" onclick="setView('cards')" title="Grid view">▦</button>
+        <button class="view-btn" id="btn-table" onclick="setView('table')" title="Table view">≡</button>
+      </div>
+    </div>
+
+    <!-- CARDS GRID -->
+    <div class="cards-grid" id="cards-grid"></div>
+
+    <!-- TABLE VIEW -->
+    <div class="table-wrap" id="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('title')">Vehicle</th>
+            <th onclick="sortBy('price')">Price</th>
+            <th onclick="sortBy('market')">Market Val.</th>
+            <th onclick="sortBy('deal')">Deal %</th>
+            <th onclick="sortBy('miles')">Miles</th>
+            <th onclick="sortBy('year')">Year</th>
+            <th>Source</th>
+            <th>Tier</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" id="empty-state">
+      <svg width="48" height="48" fill="none" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" stroke="#94a3b8" stroke-width="2"/><path d="M16 24h16M24 16v16" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>
+      <p>No listings match your filters.<br>Try adjusting your search criteria.</p>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination" id="pagination"></div>
+
+  </main>
+
+  <!-- AI SCOUT PANEL -->
+  <aside class="scout-panel" id="scout-panel">
+    <div class="scout-header">
+      <div class="scout-title">🤖 AI Price Scout</div>
+      <button class="scout-close" onclick="toggleScout()">✕</button>
+    </div>
+    <div class="scout-body" id="scout-body">
+      <div class="scout-msg ai">
+        Hi! I'm your AI Price Scout. Ask me anything about Tesla Model Y pricing, what to look for at auction, or which listings look like the best deals.
+      </div>
+    </div>
+    <div class="scout-prompts" id="scout-chips">
+      <button class="scout-chip" onclick="sendChip(this)">What's a fair price for a 2022 Model Y?</button>
+      <button class="scout-chip" onclick="sendChip(this)">What should I check before bidding at auction?</button>
+      <button class="scout-chip" onclick="sendChip(this)">Which trim has the best resale value?</button>
+      <button class="scout-chip" onclick="sendChip(this)">Red flags on a Copart/IAAI listing?</button>
+    </div>
+    <div class="scout-footer">
+      <input class="scout-input" id="scout-input" type="text" placeholder="Ask anything about Model Y…" onkeydown="if(event.key==='Enter')sendScout()">
+      <button class="scout-send" id="scout-send" onclick="sendScout()">Send</button>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── URL MAP ──────────────────────────────────────────────────────────────
+const urlMap = {
+  copart:     (id) => `https://www.copart.com/lot/${id}`,
+  iaai:       (id) => `https://www.iaai.com/vehicles/stockdetails/findstockdetails/${id}/`,
+  cargurus:   (id) => `https://www.cargurus.com/Cars/listingDetail.action?listing=${id}`,
+  autotrader: (id) => `https://www.autotrader.com/cars-for-sale/vehicledetails.xhtml?listingId=${id}`,
+  cars:       (id) => `https://www.cars.com/vehicledetail/${id}/`,
+};
+
+function getListingUrl(source, lotId) {
+  const fn = urlMap[source];
+  return fn ? fn(lotId) : '#';
+}
+
+// ── SCOUT URL ──────────────────────────────────────────────────────────
+const SCOUT_URL = '/api/scout';
+
+// ── MOCK DATA ─────────────────────────────────────────────────────────
+const MOCK = [
+  { id: 1, title: '2022 Tesla Model Y Long Range', year: 2022, trim: 'Long Range', price: 29500, market: 38000, miles: 32400, color: 'White', source: 'copart', lotId: '74859203', location: 'Dallas, TX', days: 0, img: null },
+  { id: 2, title: '2021 Tesla Model Y Performance', year: 2021, trim: 'Performance', price: 33800, market: 41000, miles: 28700, color: 'Black', source: 'iaai', lotId: '82749103', location: 'Los Angeles, CA', days: 1, img: null },
+  { id: 3, title: '2023 Tesla Model Y AWD', year: 2023, trim: 'AWD', price: 36000, market: 44500, miles: 11200, color: 'Blue', source: 'cargurus', lotId: '8247839482', location: 'Chicago, IL', days: 0, img: null },
+  { id: 4, title: '2020 Tesla Model Y Standard Range', year: 2020, trim: 'Standard Range', price: 24900, market: 28000, miles: 61800, color: 'Gray', source: 'autotrader', lotId: '541829374', location: 'Houston, TX', days: 2, img: null },
+  { id: 5, title: '2022 Tesla Model Y RWD', year: 2022, trim: 'RWD', price: 31200, market: 36000, miles: 19500, color: 'Red', source: 'cars', lotId: 'used-2022', location: 'Phoenix, AZ', days: 0, img: null },
+  { id: 6, title: '2021 Tesla Model Y Long Range', year: 2021, trim: 'Long Range', price: 28000, market: 36500, miles: 44300, color: 'White', source: 'copart', lotId: '71234567', location: 'Atlanta, GA', days: 1, img: null },
+  { id: 7, title: '2023 Tesla Model Y Long Range', year: 2023, trim: 'Long Range', price: 41500, market: 45200, miles: 5800, color: 'Silver', source: 'cargurus', lotId: '8347291047', location: 'Seattle, WA', days: 0, img: null },
+  { id: 8, title: '2022 Tesla Model Y Performance', year: 2022, trim: 'Performance', price: 35000, market: 43000, miles: 22100, color: 'Black', source: 'autotrader', lotId: '572038491', location: 'Miami, FL', days: 3, img: null },
+  { id: 9, title: '2020 Tesla Model Y Long Range', year: 2020, trim: 'Long Range', price: 26500, market: 32000, miles: 52900, color: 'Blue', source: 'iaai', lotId: '79102847', location: 'Denver, CO', days: 0, img: null },
+  { id: 10, title: '2023 Tesla Model Y AWD', year: 2023, trim: 'AWD', price: 38500, market: 44000, miles: 8700, color: 'White', source: 'cars', lotId: 'used-2023', location: 'Boston, MA', days: 1, img: null },
+  { id: 11, title: '2021 Tesla Model Y RWD', year: 2021, trim: 'RWD', price: 27800, market: 31500, miles: 36400, color: 'Gray', source: 'copart', lotId: '70293847', location: 'Portland, OR', days: 2, img: null },
+  { id: 12, title: '2022 Tesla Model Y Long Range AWD', year: 2022, trim: 'Long Range AWD', price: 32500, market: 39500, miles: 24600, color: 'Red', source: 'cargurus', lotId: '8102938475', location: 'Las Vegas, NV', days: 0, img: null },
+  { id: 13, title: '2020 Tesla Model Y Performance', year: 2020, trim: 'Performance', price: 27200, market: 33000, miles: 58200, color: 'Black', source: 'autotrader', lotId: '583920174', location: 'Nashville, TN', days: 1, img: null },
+  { id: 14, title: '2023 Tesla Model Y RWD', year: 2023, trim: 'RWD', price: 34900, market: 40000, miles: 13400, color: 'White', source: 'iaai', lotId: '82039471', location: 'Minneapolis, MN', days: 0, img: null },
+  { id: 15, title: '2021 Tesla Model Y Performance', year: 2021, trim: 'Performance', price: 30500, market: 38000, miles: 31800, color: 'Blue', source: 'cars', lotId: 'used-2021', location: 'San Diego, CA', days: 2, img: null },
+  { id: 16, title: '2022 Tesla Model Y Standard', year: 2022, trim: 'Standard', price: 28900, market: 33500, miles: 27300, color: 'Silver', source: 'copart', lotId: '72938471', location: 'Kansas City, MO', days: 0, img: null },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────
+let allListings = [];
+let filtered = [];
+let viewMode = 'cards';
+let currentPage = 1;
+const PER_PAGE = 12;
+
+// ── DEAL TIER ─────────────────────────────────────────────────────────
+function getTier(listing) {
+  if (listing.source === 'copart' || listing.source === 'iaai') return 'auct';
+  const score = (listing.market - listing.price) / listing.market;
+  if (score >= 0.10) return 'hot';
+  if (score >= 0.05) return 'good';
+  return 'fair';
+}
+
+function dealScore(l) {
+  if (l.source === 'copart' || l.source === 'iaai') return 0.08; // auction treated as ~8%
+  return (l.market - l.price) / l.market;
+}
+
+function tierLabel(t) {
+  return { hot: '🔥 Hot Deal', good: '✅ Good Deal', fair: '🟡 Fair Deal', auct: '🎯 Auction' }[t];
+}
+
+// ── LOAD LISTINGS ─────────────────────────────────────────────────────
+function loadListings() {
+  allListings = MOCK.map(l => ({ ...l, tier: getTier(l), score: dealScore(l) }));
+  updateKPIs(allListings);
+  applyFilters();
+  document.getElementById('last-update').textContent = 'Updated just now';
+  showToast('Listings refreshed');
+}
+
+// ── KPIs ─────────────────────────────────────────────────────────────
+function fmt$(n) { return '$' + n.toLocaleString(); }
+function fmtK(n) { return n >= 1000 ? (n/1000).toFixed(0) + 'k' : n.toLocaleString(); }
+
+function updateKPIs(data) {
+  const prices = data.map(l => l.price);
+  const aucts  = data.filter(l => l.tier === 'auct');
+  const hots   = data.filter(l => l.tier === 'hot');
+  const newTs  = data.filter(l => l.days < 1);
+  const miles  = data.map(l => l.miles);
+
+  document.getElementById('kpi-total').textContent = data.length;
+  document.getElementById('kpi-avg').textContent   = prices.length ? fmt$(Math.round(prices.reduce((a,b)=>a+b,0)/prices.length)) : '—';
+  document.getElementById('kpi-low').textContent   = prices.length ? fmt$(Math.min(...prices)) : '—';
+  document.getElementById('kpi-hot').textContent   = hots.length;
+  document.getElementById('kpi-auct').textContent  = aucts.length;
+  document.getElementById('kpi-new').textContent   = newTs.length;
+  document.getElementById('kpi-miles').textContent = miles.length ? fmtK(Math.round(miles.reduce((a,b)=>a+b,0)/miles.length)) : '—';
+}
+
+// ── FILTERS ──────────────────────────────────────────────────────────
+function applyFilters() {
+  const q      = document.getElementById('f-search').value.toLowerCase();
+  const year   = document.getElementById('f-year').value;
+  const source = document.getElementById('f-source').value;
+  const tier   = document.getElementById('f-tier').value;
+  const maxP   = parseFloat(document.getElementById('f-maxprice').value) || Infinity;
+  const maxM   = parseFloat(document.getElementById('f-maxmiles').value) || Infinity;
+  const color  = document.getElementById('f-color').value.toLowerCase();
+  const sort   = document.getElementById('f-sort').value;
+
+  filtered = allListings.filter(l => {
+    if (q && !l.title.toLowerCase().includes(q) && !l.trim.toLowerCase().includes(q)) return false;
+    if (year   && l.year != year) return false;
+    if (source && l.source !== source) return false;
+    if (tier   && l.tier !== tier) return false;
+    if (l.price > maxP) return false;
+    if (l.miles > maxM) return false;
+    if (color  && l.color.toLowerCase() !== color) return false;
+    return true;
+  });
+
+  // Sort
+  filtered.sort((a, b) => {
+    switch (sort) {
+      case 'deal':       return b.score - a.score;
+      case 'price-asc':  return a.price - b.price;
+      case 'price-desc': return b.price - a.price;
+      case 'miles-asc':  return a.miles - b.miles;
+      case 'year-desc':  return b.year - a.year;
+      case 'new':        return a.days - b.days;
+      default:           return b.score - a.score;
+    }
+  });
+
+  currentPage = 1;
+  render();
+}
+
+function clearFilters() {
+  ['f-search','f-maxprice','f-maxmiles'].forEach(id => document.getElementById(id).value = '');
+  ['f-year','f-source','f-tier','f-color'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-sort').value = 'deal';
+  applyFilters();
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────
+function render() {
+  const start = (currentPage - 1) * PER_PAGE;
+  const page  = filtered.slice(start, start + PER_PAGE);
+
+  document.getElementById('results-count').innerHTML =
+    `<strong>${filtered.length}</strong> listings found <span>· showing ${start+1}–${Math.min(start+PER_PAGE, filtered.length)}</span>`;
+
+  const empty = document.getElementById('empty-state');
+  if (!filtered.length) {
+    empty.classList.add('visible');
+    document.getElementById('cards-grid').innerHTML = '';
+    document.getElementById('table-body').innerHTML = '';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+  empty.classList.remove('visible');
+
+  renderCards(page);
+  renderTable(page);
+  renderPagination();
+}
+
+function renderCards(page) {
+  document.getElementById('cards-grid').innerHTML = page.map(l => {
+    const url   = getListingUrl(l.source, l.lotId);
+    const pct   = Math.round(l.score * 100);
+    const barW  = Math.min(100, Math.max(0, l.score * 400));
+    return `
+    <div class="listing-card t-${l.tier}" onclick="window.open('${url}','_blank','noopener,noreferrer')">
+      <div class="card-image">
+        <div class="card-image-placeholder">⚡</div>
+        <div class="source-badge">${l.source}</div>
+        <div class="card-tier-badge">${tierLabel(l.tier)}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${l.title}</div>
+        <div class="card-meta">
+          <span>📅 ${l.year}</span>
+          <span>🛣 ${l.miles.toLocaleString()} mi</span>
+          <span>🎨 ${l.color}</span>
+          ${l.days === 0 ? '<span style="color:var(--hot);font-weight:700">🆕 New today</span>' : `<span>${l.days}d ago</span>`}
+        </div>
+        <div class="card-price-row">
+          <div class="card-price">${fmt$(l.price)}</div>
+          <div class="card-market">Market: <del>${fmt$(l.market)}</del></div>
+        </div>
+        <div class="card-deal-bar">
+          <div class="card-deal-fill" style="width:${barW}%"></div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="card-location">📍 ${l.location}</div>
+        <button class="card-cta" onclick="event.stopPropagation();window.open('${url}','_blank','noopener,noreferrer')">
+          View ${l.tier === 'auct' ? 'Lot' : 'Listing'} →
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderTable(page) {
+  document.getElementById('table-body').innerHTML = page.map(l => {
+    const url = getListingUrl(l.source, l.lotId);
+    const pct = Math.round(l.score * 100);
+    return `
+    <tr class="t-${l.tier}">
+      <td style="font-weight:600">${l.title}</td>
+      <td style="font-weight:700">${fmt$(l.price)}</td>
+      <td style="color:var(--muted)">${fmt$(l.market)}</td>
+      <td><span style="font-weight:700;color:${l.score>=.1?'var(--hot)':l.score>=.05?'var(--good)':'var(--fair)'}">${pct}%</span></td>
+      <td>${l.miles.toLocaleString()}</td>
+      <td>${l.year}</td>
+      <td style="text-transform:capitalize">${l.source}</td>
+      <td><span class="tier-pill">${tierLabel(l.tier)}</span></td>
+      <td><a class="tbl-link" href="${url}" target="_blank" rel="noopener noreferrer">View →</a></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPagination() {
+  const total = Math.ceil(filtered.length / PER_PAGE);
+  if (total <= 1) { document.getElementById('pagination').innerHTML = ''; return; }
+  let html = '';
+  if (currentPage > 1) html += `<button class="page-btn" onclick="goPage(${currentPage-1})">‹ Prev</button>`;
+  for (let i = 1; i <= total; i++) {
+    html += `<button class="page-btn${i===currentPage?' active':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  if (currentPage < total) html += `<button class="page-btn" onclick="goPage(${currentPage+1})">Next ›</button>`;
+  document.getElementById('pagination').innerHTML = html;
+}
+
+function goPage(n) { currentPage = n; render(); window.scrollTo(0,0); }
+
+// ── VIEW TOGGLE ───────────────────────────────────────────────────────
+function setView(v) {
+  viewMode = v;
+  document.getElementById('cards-grid').classList.toggle('hidden', v==='table');
+  document.getElementById('table-wrap').classList.toggle('visible', v==='table');
+  document.getElementById('btn-cards').classList.toggle('active', v==='cards');
+  document.getElementById('btn-table').classList.toggle('active', v==='table');
+}
+
+function sortBy(field) {
+  const map = { price: 'price-asc', miles: 'miles-asc', year: 'year-desc', deal: 'deal' };
+  if (map[field]) { document.getElementById('f-sort').value = map[field]; applyFilters(); }
+}
+
+// ── SCOUT PANEL ───────────────────────────────────────────────────────
+let scoutOpen = false;
+let scoutHistory = [];
+
+function toggleScout() {
+  scoutOpen = !scoutOpen;
+  document.getElementById('scout-panel').classList.toggle('open', scoutOpen);
+}
+
+function sendChip(el) {
+  document.getElementById('scout-input').value = el.textContent;
+  document.getElementById('scout-chips').style.display = 'none';
+  sendScout();
+}
+
+async function sendScout() {
+  const input = document.getElementById('scout-input');
+  const msg   = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  appendMsg(msg, 'user');
+  scoutHistory.push({ role: 'user', content: msg });
+
+  const sendBtn = document.getElementById('scout-send');
+  sendBtn.disabled = true;
+
+  const typingEl = appendMsg('Thinking…', 'ai typing');
+
+  try {
+    const res = await fetch(SCOUT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system: 'You are an expert Tesla Model Y car-buying advisor. You help users find great deals on 2020-2023 Model Y vehicles from auctions (Copart, IAAI) and retail listings. Be concise, specific, and practical. Focus on price, condition flags, what to check, and deal quality.',
+        messages: scoutHistory,
+      }),
+    });
+
+    const data = await res.json();
+    typingEl.remove();
+
+    if (data.content && data.content[0]) {
+      const reply = data.content[0].text;
+      appendMsg(reply, 'ai');
+      scoutHistory.push({ role: 'assistant', content: reply });
+    } else if (data.error) {
+      appendMsg(`Error: ${data.error.message || 'Unknown error from API.'}`, 'ai');
+    } else {
+      appendMsg('No response received. Check the Netlify function logs.', 'ai');
+    }
+  } catch (err) {
+    typingEl.remove();
+    appendMsg(`Could not connect to AI Scout. Make sure ANTHROPIC_API_KEY is set in Netlify environment variables.`, 'ai');
+  }
+
+  sendBtn.disabled = false;
+}
+
+function appendMsg(text, cls) {
+  const body = document.getElementById('scout-body');
+  const el   = document.createElement('div');
+  el.className = `scout-msg ${cls}`;
+  el.textContent = text;
+  body.appendChild(el);
+  body.scrollTop = body.scrollHeight;
+  return el;
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+loadListings();
+</script>
+</body>
+</html>
