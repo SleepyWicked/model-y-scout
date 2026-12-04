@@ -629,7 +629,7 @@
       <div class="live-dot"></div>
       <span id="last-update">Updated just now</span>
     </div>
-    <button class="btn btn-ghost btn-sm" onclick="loadListings()">↺ Refresh</button>
+    <button class="btn btn-ghost btn-sm" onclick="loadListings(true)">↺ Refresh</button>
     <button class="btn btn-primary btn-sm" onclick="toggleScout()">🤖 AI Scout</button>
   </div>
 </header>
@@ -824,7 +824,8 @@ const urlMap = {
   cars:       (id) => `https://www.cars.com/vehicledetail/${id}/`,
 };
 
-function getListingUrl(source, lotId) {
+function getListingUrl(source, lotId, url) {
+  if (url) return url;
   const fn = urlMap[source];
   return fn ? fn(lotId) : '#';
 }
@@ -878,12 +879,35 @@ function tierLabel(t) {
 }
 
 // ── LOAD LISTINGS ─────────────────────────────────────────────────────
-function loadListings() {
-  allListings = MOCK.map(l => ({ ...l, tier: getTier(l), score: dealScore(l) }));
+const CACHE_KEY = 'mys-listings-v1';
+const CACHE_MS = 30 * 60 * 1000;
+
+async function loadListings(force = true) {
+  try {
+    let data = null;
+    if (!force) {
+      try {
+        const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (c && Date.now() - c.savedAt < CACHE_MS) data = c.data;
+      } catch (e) {}
+    }
+    if (!data) {
+      showToast('Searching live listings…');
+      const res = await fetch('/api/listings');
+      data = await res.json();
+      if (!res.ok || !data.listings) throw new Error((data.error && data.error.message) || 'No listings returned');
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data })); } catch (e) {}
+    }
+    allListings = data.listings.map(l => ({ ...l, tier: getTier(l), score: dealScore(l) }));
+    document.getElementById('last-update').textContent = 'Updated ' + new Date(data.fetchedAt).toLocaleTimeString();
+    showToast(allListings.length ? 'Listings refreshed' : 'No live listings found');
+  } catch (err) {
+    allListings = [];
+    document.getElementById('last-update').textContent = 'Could not load listings';
+    showToast('Error: ' + err.message);
+  }
   updateKPIs(allListings);
   applyFilters();
-  document.getElementById('last-update').textContent = 'Updated just now';
-  showToast('Listings refreshed');
 }
 
 // ── KPIs ─────────────────────────────────────────────────────────────
@@ -977,7 +1001,7 @@ function render() {
 
 function renderCards(page) {
   document.getElementById('cards-grid').innerHTML = page.map(l => {
-    const url   = getListingUrl(l.source, l.lotId);
+    const url   = getListingUrl(l.source, l.lotId, l.url);
     const pct   = Math.round(l.score * 100);
     const barW  = Math.min(100, Math.max(0, l.score * 400));
     return `
@@ -1015,7 +1039,7 @@ function renderCards(page) {
 
 function renderTable(page) {
   document.getElementById('table-body').innerHTML = page.map(l => {
-    const url = getListingUrl(l.source, l.lotId);
+    const url = getListingUrl(l.source, l.lotId, l.url);
     const pct = Math.round(l.score * 100);
     return `
     <tr class="t-${l.tier}">
@@ -1102,18 +1126,21 @@ async function sendScout() {
     const data = await res.json();
     typingEl.remove();
 
-    if (data.content && data.content[0]) {
-      const reply = data.content[0].text;
-      appendMsg(reply, 'ai');
-      scoutHistory.push({ role: 'assistant', content: reply });
-    } else if (data.error) {
-      appendMsg(`Error: ${data.error.message || 'Unknown error from API.'}`, 'ai');
+    const reply = data.content && data.content.find(b => b.type === 'text');
+    if (reply) {
+      appendMsg(reply.text, 'ai');
+      scoutHistory.push({ role: 'assistant', content: reply.text });
     } else {
-      appendMsg('No response received. Check the Netlify function logs.', 'ai');
+      // Drop the unanswered user message so the next request doesn't send
+      // two user turns in a row (the API rejects that with a 400).
+      scoutHistory.pop();
+      const errMsg = data.error && (data.error.message || data.error);
+      appendMsg(errMsg ? `Error: ${errMsg}` : 'No response received. Check the Netlify function logs.', 'ai');
     }
   } catch (err) {
     typingEl.remove();
-    appendMsg(`Could not connect to AI Scout. Make sure ANTHROPIC_API_KEY is set in Netlify environment variables.`, 'ai');
+    scoutHistory.pop();
+    appendMsg('Could not connect to AI Scout. If you opened index.html as a local file, the /api/scout function only exists on the deployed Netlify site (or under `netlify dev`).', 'ai');
   }
 
   sendBtn.disabled = false;
@@ -1138,7 +1165,7 @@ function showToast(msg) {
 }
 
 // ── INIT ──────────────────────────────────────────────────────────────
-loadListings();
+loadListings(false);
 </script>
 </body>
 </html>

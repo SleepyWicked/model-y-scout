@@ -2,6 +2,8 @@
   publish = "."
 
 [functions]
+  # live listing search can take a while
+  # (set a longer timeout in the Netlify UI if it times out)
   directory = "netlify/functions"
 
 [[headers]]
